@@ -58,5 +58,5 @@ jobs:
       - name: Save paper book
         run: |
           git config user.name "qulla-bot"; git config user.email "qulla-bot@users.noreply.github.com"
-          git add state/*.json state/*.csv state/*.jsonl 2>/dev/null || true
+          git add -A state
           git diff --cached --quiet || (git commit -m "paper book update" && git push)
