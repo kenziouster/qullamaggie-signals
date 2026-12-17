@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
-      - run: pip install numpy pandas yfinance requests
+      - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
         with:
           path: state/prices.pkl
@@ -51,7 +51,7 @@ jobs:
             echo "already ran today"; exit 0; fi
           python qulla_engine.py $CMD
       - uses: actions/cache/save@v4
-        if: always()
+        if: always() && hashFiles('state/prices.pkl') != ''
         with:
           path: state/prices.pkl
           key: prices-${{ github.run_id }}
