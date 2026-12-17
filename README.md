@@ -1,9 +1,10 @@
 # Qullamaggie signals (paper trading)
 
 Autonomous paper trader for the Qullamaggie Trading System (Breakout + Episodic Pivot) on US stocks.
-GitHub Actions runs `qulla_engine.py` on a schedule and sends alerts to Telegram:
-BUY (stock, entry, stop loss, TP), SELL (TP1 at day 3-5, trailing 10/20-day SMA exit, stops),
-Nasdaq market-light changes, and a weekly paper P&L report. It never places real orders.
+Once a day after the US close (07:05 China time, Tue-Sat) GitHub Actions runs `qulla_engine.py` and sends
+one Telegram plan for the next session: BUY STOP orders (stock, entry, stop loss, TP1, TP2 trailing rule),
+SELL actions for open paper positions, the Nasdaq market light, and on Fridays a weekly paper P&L report.
+The paper book fills yesterday's orders from the next day's prices automatically. It never places real orders.
 
 ## Setup
 1. Settings > Secrets and variables > Actions > New repository secret:

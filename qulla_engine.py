@@ -64,7 +64,7 @@ CFG = {
     "tighten_ratio": 0.85, "near_pivot_adr": 1.5, "near_pivot_max": 0.10, "earnings_block_days": 3,
     # live triggers
     "or_minutes": 5, "bo_stop_adr_max": 1.0, "late_adr": 0.5,
-    "ep_gap_min": 0.10, "ep_vol_min": 0.30, "ep_vol_strong": 1.0, "ep_stop_adr_max": 1.5,
+    "ep_gap_min": 0.10, "ep_day_vol": 2.0, "ep_vol_min": 0.30, "ep_vol_strong": 1.0, "ep_stop_adr_max": 1.5,
     "ep_growth_min": 0.30, "ep_surprise_min": 10.0, "ep_flat_base_max": 0.30,
     # parabolic short (off by default)
     "parabolic_short": "off", "ps_large_cap": 2e9, "ps_move_large": 0.50, "ps_move_small": 2.0,
@@ -422,7 +422,7 @@ def breakout_pattern(d, adr):
     fast = ride == 10 or ret20 >= CFG["fast_ret20"]
     return {"pivot": round(H, 2), "base_days": blen, "prior_move": round(move, 3), "depth": round(depth, 3),
             "tight": round(late / early, 2), "ride_sma": ride, "trail_sma": 10 if fast else 20,
-            "dist": round(dist, 4), "close": round(last, 2), "base_low": round(blow, 2),
+            "dist": round(dist, 4), "close": round(last, 2), "base_low": round(blow, 2), "last_low": round(float(l[-1]), 2),
             "sma10": round(s10, 2), "sma20": round(s20, 2), "sma50": round(s50, 2)}, None
 
 
@@ -475,7 +475,7 @@ def size_line(sz):
 # STATE / PAPER BOOK
 # =============================================================================================
 def load_state():
-    return load_json(F["state"], {"open": [], "closed": [], "fired": {}, "done": {}})
+    return load_json(F["state"], {"open": [], "closed": [], "fired": {}, "done": {}, "pending": []})
 
 
 def append_csv(path, rec):
@@ -558,13 +558,30 @@ def daily_scan(frames, caps):
                   "ret126": round(float(rets[126][s]), 3) if 126 in rets and not pd.isna(rets[126][s]) else None,
                   "sma10": round(sma(stocks[s].Close.values, 10), 2), "sma20": round(sma(stocks[s].Close.values, 20), 2)}
               for s in dv.index if dv[s] >= dv_min and last[s] >= CFG["min_price"]}
+    ep_today = []
+    for s in liquid:
+        d = stocks[s]
+        if len(d) < 30:
+            continue
+        b, prev = d.iloc[-1], d.iloc[-2]
+        gap = b.Open / prev.Close - 1
+        adv_prev = float(d.Volume.iloc[-21:-1].mean())
+        vr = b.Volume / max(adv_prev, 1)
+        rngb = b.High - b.Low
+        if gap >= CFG["ep_gap_min"] and vr >= CFG["ep_day_vol"] and rngb > 0 and (b.Close - b.Low) / rngb >= 0.5:
+            c0 = d.Close.values
+            pre = c0[-2] / c0[-128] - 1 if len(c0) > 128 else None
+            ep_today.append({"symbol": s, "gap": round(float(gap), 4), "vol_ratio": round(float(vr), 2),
+                             "high": round(float(b.High), 2), "low": round(float(b.Low), 2), "close": round(float(b.Close), 2),
+                             "adr": round(float(adr[s]), 2), "ret126": None if pre is None else round(float(pre), 3),
+                             "sma10": round(sma(c0, 10), 2), "sma20": round(sma(c0, 20), 2)})
     para = []
     if cfg("parabolic_short") == "on":
         for s in liquid:
             pc = parabolic_candidate(stocks[s], caps.get(s))
             if pc:
                 pc["symbol"] = s; pc["adr"] = round(float(adr[s]), 2); para.append(pc)
-    return {"setups": setups, "screened": len(sel), "rejected": rejected, "liquid": liquid, "parabolic": para,
+    return {"setups": setups, "screened": len(sel), "rejected": rejected, "liquid": liquid, "parabolic": para, "ep_today": ep_today,
             "thresholds": {"top_pct": top, "adr_min": amin, "dollar_vol_min": round(dv_min)},
             "candle": str(C.index[-1].date())}
 
@@ -593,7 +610,13 @@ def manage_positions(st, frames):
                     ev.append(f"🔴 {pos['symbol']}: stop {f2(pos['sl'])} hit on {ds} -> closed, {rec['r']:+.2f}R"); closed = True; continue
                 if day == 0:
                     continue
-                if not pos["partial"] and CFG["partial_day_min"] <= day <= CFG["partial_day_max"] and b.Close > pos["entry"]:
+                if not pos["partial"] and pos.get("tp1_ref") and b.High >= pos["tp1_ref"]:
+                    frac = CFG["partial_frac"]; r0 = pos["entry"] - pos["init_sl"]
+                    pos["realized_r"] += frac * (pos["tp1_ref"] - pos["entry"]) / r0
+                    pos["remaining"] -= frac; pos["partial"] = True; pos["sl"] = pos["entry"]
+                    ev.append(f"🟡 {pos['symbol']} TP1 hit at {f2(pos['tp1_ref'])} (day {day}): 1/2 sold, MOVE STOP to entry {f2(pos['entry'])}. "
+                              f"Rest trails the {pos['trail_sma']}-day SMA.")
+                elif not pos["partial"] and CFG["partial_day_min"] <= day <= CFG["partial_day_max"] and b.Close > pos["entry"]:
                     frac = CFG["partial_frac"]
                     r0 = pos["entry"] - pos["init_sl"]
                     pos["realized_r"] += frac * (b.Close - pos["entry"]) / r0
@@ -658,11 +681,80 @@ def cmd_scan(a):
     print(json.dumps(out, indent=1, default=str))
 
 
+def build_orders(res, mk):
+    """Next-day buy-stop orders (after-close mode). Entry, SL, TP decided here."""
+    orders = []
+    if mk.get("breakouts", True):
+        for x in res["setups"]:
+            if x["earnings_block"]:
+                continue
+            entry = round(x["pivot"] + 0.01, 2)
+            adr_usd = x["adr"] / 100 * entry
+            sl = round(max(x["last_low"], entry - CFG["bo_stop_adr_max"] * adr_usd) - 0.01, 2)
+            r = entry - sl
+            orders.append({"symbol": x["symbol"], "setup": "Breakout", "entry": entry, "sl": sl,
+                           "tp1_ref": round(entry + CFG["tp1_ref_r"] * r, 2), "trail_sma": x["trail_sma"],
+                           "trail_now": x[f"sma{x['trail_sma']}"], "stop_adr": round(r / adr_usd, 2),
+                           "notes": [f"Pivot {f2(x['pivot'])}, close {f2(x['close'])} ({x['dist']:.1%} below). "
+                                     f"Base {x['base_days']}d after +{x['prior_move']:.0%}; ADR {x['adr']:.1f}%."]})
+    for c in res.get("ep_today", []):
+        entry, sl = round(c["high"] + 0.01, 2), round(c["low"] - 0.01, 2)
+        adr_usd = c["adr"] / 100 * entry
+        if (entry - sl) > CFG["ep_stop_adr_max"] * adr_usd:
+            continue
+        g = grade_ep(dict(c))
+        if g["grade"] == "REJECT":
+            continue
+        notes = [f"Gapped {c['gap']:+.0%} today on {c['vol_ratio']:.1f}x normal volume, closed {f2(c['close'])}."] + g["notes"]
+        if g["grade"] == "UNVERIFIED":
+            notes.append("⚠️ Check the news/numbers before buying.")
+        trail = 10 if c["gap"] >= 0.2 else 20
+        r = entry - sl
+        orders.append({"symbol": c["symbol"], "setup": "Episodic Pivot (EP)", "entry": entry, "sl": sl,
+                       "tp1_ref": round(entry + CFG["tp1_ref_r"] * r, 2), "trail_sma": trail,
+                       "trail_now": c[f"sma{trail}"], "stop_adr": round(r / adr_usd, 2), "notes": notes})
+    return orders
+
+
+def fmt_order(o):
+    return "\n".join([f"🟢 BUY STOP {o['symbol']} — {o['setup']}",
+                      f"Entry: {f2(o['entry'])} (buy only if price trades above; order valid tomorrow only)",
+                      f"Stop loss: {f2(o['sl'])} ({(o['entry'] - o['sl']) / o['entry']:.1%} below entry, {o['stop_adr']:.2f} x ADR)",
+                      f"TP1: sell 1/2 at {f2(o['tp1_ref'])} (+{CFG['tp1_ref_r']:.0f}R limit), or on day 3–5 if in profit; then move stop to {f2(o['entry'])}",
+                      f"TP2: sell the rest on the first close below the {o['trail_sma']}-day SMA (now {f2(o['trail_now'])})"]
+                     + ["   " + n for n in o["notes"]])
+
+
+def fill_pending(st, frames):
+    """Paper fills for yesterday's buy-stop orders using the next daily candle."""
+    ev, keep = [], []
+    for o in st.get("pending", []):
+        d = frames.get(o["symbol"])
+        nxt = d[d.index > pd.Timestamp(o["candle"])] if d is not None else None
+        if nxt is None or not len(nxt):
+            keep.append(o); continue
+        b = nxt.iloc[0]; day = str(nxt.index[0].date())
+        if b.High >= o["entry"]:
+            if open_slots(st) <= 0 or any(p["symbol"] == o["symbol"] for p in st["open"]):
+                ev.append(f"⏭ {o['symbol']} triggered but the paper book is full."); continue
+            px = round(max(float(b.Open), o["entry"]), 2)
+            sig = {**o, "side": "long", "entry": px, "date": day,
+                   "size": sizing(px, o["sl"]) if px > o["sl"] else None}
+            add_position(st, sig)
+            append_csv(F["signals"], {k: sig.get(k) for k in ("date", "symbol", "setup", "entry", "sl", "tp1_ref", "trail_sma")})
+            ev.append(f"✅ {o['symbol']} bought at {f2(px)} on {day} (stop {f2(o['sl'])}).")
+        else:
+            ev.append(f"⌛ {o['symbol']} did not reach {f2(o['entry'])} on {day}; order expired.")
+    st["pending"] = keep
+    return ev
+
+
 def cmd_run(a):
     if os.path.exists(F["halt"]):
         print("HALTED: " + open(F["halt"]).read()); return
     res, frames, st = scan_core(fresh=True)
-    ev = manage_positions(st, frames)
+    ev = fill_pending(st, frames)
+    ev += manage_positions(st, frames)
     mk = res["market"]
     prev = st.get("market_state")
     if prev and prev != mk["state"] and mk["state"] != "UNKNOWN":
@@ -686,31 +778,36 @@ def cmd_run(a):
             ev.append("Breakout buys are allowed again.")
     if mk["state"] != "UNKNOWN":
         st["market_state"] = mk["state"]
-    save_json(F["watch"], {"candle": res.get("candle"), "built": now_utc().isoformat(), "market": res["market"],
-                           "setups": res["setups"], "parabolic": res["parabolic"]})
+    orders = build_orders(res, mk)
+    st["pending"] = [{**o, "candle": res.get("candle")} for o in orders]
+    save_json(F["watch"], {"candle": res.get("candle"), "built": now_utc().isoformat(), "market": mk,
+                           "setups": res["setups"], "orders": orders, "parabolic": res["parabolic"]})
     save_json(F["liquid"], {"candle": res.get("candle"), "stocks": res["liquid"]})
     save_json(F["state"], st)
-    save_json(F["summary"], {k: v for k, v in res.items() if k != "liquid"} | {"events": ev})
-    lines = [f"📊 Qullamaggie daily run — candle {res.get('candle')}", f"Market: {mk['text']}"]
+    save_json(F["summary"], {k: v for k, v in res.items() if k != "liquid"} | {"events": ev, "orders": orders})
+    nxt = (pd.Timestamp(res.get("candle")) + pd.offsets.BDay(1)).date() if res.get("candle") else "next session"
+    lines = [f"📊 Qullamaggie plan for {nxt} (after the {res.get('candle')} close)", f"Market: {mk['text']}"]
     if mk["state"] == "RED":
-        lines.append("⛔ RED: no breakout buys tomorrow. EPs only (paper risk halved).")
+        lines.append("⛔ RED: no breakout buys. EP orders only.")
     elif mk["state"] == "YELLOW":
-        lines.append("⚠️ YELLOW: be careful, half size.")
-    if ev:
-        lines += ["", "Positions:"] + ev
+        lines.append("⚠️ YELLOW: be careful (paper risk halved).")
+    lines += ["", "SELL / position actions:"] + (ev or ["(none)"])
     if st["open"]:
-        lines += ["", f"Open ({len(st['open'])}/{cfg('max_positions')}): " +
-                  ", ".join(f"{p['symbol']} SL {f2(p['sl'])}" for p in st["open"])]
-    tradable = [x for x in res["setups"] if not x["earnings_block"]]
-    lines += ["", f"Breakout watchlist for tomorrow ({len(tradable)} ready; screened {res['screened']} momentum stocks):"]
-    lines += [fmt_setup(x, mk) for x in res["setups"][:15]] or ["(none)"]
-    lines.append("Trigger: price above max(5-min opening-range high, pivot). I will message the exact entry/SL/TP when it fires.")
-    if res["parabolic"]:
-        lines += ["", "Parabolic short candidates (experts only):"] + [
-            f"• {p['symbol']} +{p['move']:.0%} in {CFG['ps_window']}d, {p['up_days']} up days; 10 SMA {f2(p['sma10'])}, 20 SMA {f2(p['sma20'])}"
-            for p in res["parabolic"][:8]]
+        lines += ["", f"Open positions ({len(st['open'])}/{cfg('max_positions')}) — stop orders to keep in place:"]
+        for p in st["open"]:
+            d = frames.get(p["symbol"]); n = p.get("trail_sma", 10)
+            m = float(d.Close.iloc[-n:].mean()) if d is not None and len(d) >= n else float("nan")
+            last = float(d.Close.iloc[-1]) if d is not None else float("nan")
+            lines.append(f"• {p['symbol']}: entry {f2(p['entry'])}, last {f2(last)}, STOP {f2(p['sl'])}"
+                         + ("" if p["partial"] else f", TP1 ref {f2(p['tp1_ref'])}")
+                         + f"; sell the rest if it closes below the {n}-day SMA (~{f2(m)})")
+    lines += ["", f"BUY orders for {nxt} ({len(orders)}):"]
+    lines += [fmt_order(o) for o in orders[:12]] or ["(none)"]
+    blocked = [x["symbol"] for x in res["setups"] if x["earnings_block"]]
+    if blocked:
+        lines.append("Skipped (earnings within 3 days): " + ", ".join(blocked))
     notify("\n".join(lines))
-    log("run", setups=len(res["setups"]), events=len(ev))
+    log("run", setups=len(res["setups"]), orders=len(orders), events=len(ev))
 
 # =============================================================================================
 # INTRADAY
@@ -1019,16 +1116,6 @@ def cmd_daemon(a):
             def once(key, fn):
                 if st_last.get(key) != d:
                     st_last[key] = d; fn(A)
-            if wk and dt.time(9, 10) <= t < dt.time(9, 29):
-                once("pm1", cmd_premarket)
-            if wk and dt.time(9, 25) <= t < dt.time(9, 30):
-                once("pm2", cmd_premarket)
-            if wk and dt.time(9, 30) <= t < dt.time(16, 0):
-                k = f"live{(t.hour * 60 + t.minute) // CFG['live_every_min']}"
-                if st_last.get("live") != d + k:
-                    st_last["live"] = d + k; cmd_live(A)
-            if wk and dt.time(15, 45) <= t < dt.time(15, 55):
-                once("pre", cmd_preclose)
             if wk and dt.time(16, 20) <= t < dt.time(23, 0):
                 once("run", cmd_run)
                 if ny.weekday() == 4:
