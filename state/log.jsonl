@@ -1,0 +1,4 @@
+{"ts": "2026-12-17T05:55:29+00:00", "event": "universe", "n": 3494}
+{"ts": "2026-12-17T05:57:35+00:00", "event": "notify", "text": "\ud83d\udcca Qullamaggie daily run \u2014 candle 2026-12-16\nMarket: Nasdaq 23,448 | 10 SMA 23,766 (down) | 20 SMA 23,905 (down) -> RED\n\u26d4 RED: no breakout buys tomorrow. EPs only (paper risk halved).\n\nBreakout watchlist for tomorrow (1 ready; screened 45 momentum stocks):\n\u2022 ZIP: pivot 6.99 (close 6.73, 3.9% below) | ADR 8.0% | base 13d after +109% | rides 10 SMA | SL \u2248 6.43 | earnings 2027-02-24\nTrigger: price above max(5-min opening-range high, pivot). I will message the exact entry/SL/TP when it fires."}
+{"ts": "2026-12-17T05:57:36+00:00", "event": "telegram_error", "status": 400, "body": "{\"ok\":false,\"error_code\":400,\"description\":\"Bad Request: chat not found\"}"}
+{"ts": "2026-12-17T05:57:36+00:00", "event": "run", "setups": 1, "events": 0}
