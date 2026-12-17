@@ -11,6 +11,7 @@
    "dist": 0.0386,
    "close": 6.73,
    "base_low": 6.04,
+   "last_low": 6.41,
    "sma10": 6.53,
    "sma20": 6.36,
    "sma50": 5.34,
@@ -74,6 +75,56 @@
   "XNCR": "12.3% below pivot (too far)"
  },
  "parabolic": [],
+ "ep_today": [
+  {
+   "symbol": "ALKS",
+   "gap": 0.1472,
+   "vol_ratio": 6.57,
+   "high": 69.02,
+   "low": 60.48,
+   "close": 67.91,
+   "adr": 4.62,
+   "ret126": 0.211,
+   "sma10": 53.95,
+   "sma20": 51.49
+  },
+  {
+   "symbol": "EXK",
+   "gap": 0.1612,
+   "vol_ratio": 5.11,
+   "high": 7.89,
+   "low": 7.4,
+   "close": 7.79,
+   "adr": 5.95,
+   "ret126": -0.28,
+   "sma10": 7.08,
+   "sma20": 6.73
+  },
+  {
+   "symbol": "JBL",
+   "gap": 0.2085,
+   "vol_ratio": 4.01,
+   "high": 293.5,
+   "low": 266.72,
+   "close": 287.42,
+   "adr": 4.39,
+   "ret126": -0.367,
+   "sma10": 243.85,
+   "sma20": 242.58
+  },
+  {
+   "symbol": "WOR",
+   "gap": 0.1506,
+   "vol_ratio": 5.49,
+   "high": 65.55,
+   "low": 60.0,
+   "close": 64.95,
+   "adr": 3.67,
+   "ret126": -0.087,
+   "sma10": 57.5,
+   "sma20": 57.49
+  }
+ ],
  "thresholds": {
   "top_pct": 1.0,
   "adr_min": 5.0,
@@ -89,5 +140,24 @@
  },
  "universe": 3494,
  "with_data": 3473,
- "events": []
+ "events": [],
+ "orders": [
+  {
+   "symbol": "EXK",
+   "setup": "Episodic Pivot (EP)",
+   "entry": 7.9,
+   "sl": 7.39,
+   "tp1_ref": 8.92,
+   "trail_sma": 20,
+   "trail_now": 6.73,
+   "stop_adr": 1.08,
+   "notes": [
+    "Gapped +16% today on 5.1x normal volume, closed 7.79.",
+    "Earnings: revenue YoY n/a, EPS YoY turned profitable, surprise +75% (reported 2026-11-09)",
+    "Catalyst is not a fresh earnings report (or unknown): check the news yourself.",
+    "Bonus: flat before the gap (6-month change -28%).",
+    "\u26a0\ufe0f Check the news/numbers before buying."
+   ]
+  }
+ ]
 }
