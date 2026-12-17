@@ -1,0 +1,62 @@
+# Runs the Qullamaggie paper trader on GitHub's servers (no PC needed).
+# Repo layout: qulla_engine.py at the root, this file in .github/workflows/.
+# Secrets (Settings > Secrets and variables > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# Times are UTC; the engine checks New York time itself, so each job is listed for both EST and EDT.
+name: qullamaggie
+on:
+  schedule:
+    - cron: "10,25 13,14 * * 1-5"    # premarket (09:10 / 09:25 New York)
+    - cron: "*/10 13-20 * * 1-5"     # live triggers + stop alerts, every 10 min in the session
+    - cron: "45 19,20 * * 1-5"       # preclose (15:45 New York)
+    - cron: "30 21,22 * * 1-5"       # after-close run: positions, market light, watchlist
+    - cron: "0 23 * * 5"             # weekly paper P&L report (Friday)
+  workflow_dispatch:
+    inputs:
+      cmd: {description: "command (run, live, premarket, preclose, weekly, notify-test, status)", default: "notify-test"}
+concurrency: {group: qulla, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install numpy pandas yfinance requests
+      - uses: actions/cache/restore@v4
+        with:
+          path: state/prices.pkl
+          key: prices-${{ github.run_id }}
+          restore-keys: prices-
+      - name: Run engine
+        env:
+          AGENT_HOME: ${{ github.workspace }}/state
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SCHED: ${{ github.event.schedule }}
+          MANUAL: ${{ github.event.inputs.cmd }}
+        run: |
+          case "$SCHED" in
+            "10,25 13,14 * * 1-5") CMD=premarket ;;
+            "*/10 13-20 * * 1-5")  CMD=live ;;
+            "45 19,20 * * 1-5")    CMD=preclose ;;
+            "30 21,22 * * 1-5")    CMD=run ;;
+            "0 23 * * 5")          CMD=weekly ;;
+            *)                     CMD="${MANUAL:-notify-test}" ;;
+          esac
+          mkdir -p state
+          # the after-close job runs twice a day (EST/EDT); skip the second one if today's run is done
+          if [ "$CMD" = run ] && [ -f state/summary.json ] && grep -q "\"candle\": \"$(TZ=America/New_York date +%F)\"" state/summary.json; then
+            echo "already ran today"; exit 0; fi
+          python qulla_engine.py $CMD
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state/prices.pkl
+          key: prices-${{ github.run_id }}
+      - name: Save paper book
+        run: |
+          git config user.name "qulla-bot"; git config user.email "qulla-bot@users.noreply.github.com"
+          git add state/*.json state/*.csv state/*.jsonl 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "paper book update" && git push)
