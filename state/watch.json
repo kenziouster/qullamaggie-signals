@@ -1,38 +1,38 @@
 {
- "candle": "2026-12-17",
- "built": "2026-12-18T02:06:30.530425+00:00",
+ "candle": "2026-12-18",
+ "built": "2026-12-19T02:01:12.020301+00:00",
  "market": {
   "state": "RED",
-  "text": "Nasdaq 24,420 | 10 SMA 23,731 (down) | 20 SMA 23,904 (down) -> RED",
+  "text": "Nasdaq 24,888 | 10 SMA 23,801 (up) | 20 SMA 23,955 (up) -> RED",
   "risk_mult": 0.5,
   "breakouts": false,
-  "date": "2026-12-17"
+  "date": "2026-12-18"
  },
  "setups": [
   {
-   "pivot": 6.99,
-   "base_days": 13,
-   "prior_move": 1.087,
-   "depth": 0.136,
-   "tight": 0.79,
+   "pivot": 62.61,
+   "base_days": 10,
+   "prior_move": 1.309,
+   "depth": 0.261,
+   "tight": 0.69,
    "ride_sma": 10,
    "trail_sma": 10,
-   "dist": 0.0386,
-   "close": 6.73,
-   "base_low": 6.04,
-   "last_low": 6.41,
-   "sma10": 6.53,
-   "sma20": 6.36,
-   "sma50": 5.34,
-   "symbol": "ZIP",
-   "adr": 7.99,
-   "dollar_vol": 6999527,
+   "dist": 0.075,
+   "close": 58.24,
+   "base_low": 46.26,
+   "last_low": 54.69,
+   "sma10": 52.87,
+   "sma20": 44.38,
+   "sma50": 39.57,
+   "symbol": "QNT",
+   "adr": 12.69,
+   "dollar_vol": 187303991,
    "rank": {
-    "21d": 90.5,
-    "63d": 99.4,
-    "126d": 99.0
+    "21d": 99.5,
+    "63d": 84.9,
+    "126d": 33.2
    },
-   "earnings": "2027-02-24",
+   "earnings": "2027-03-23",
    "earnings_block": false
   }
  ],
