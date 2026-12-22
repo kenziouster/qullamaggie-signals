@@ -14,3 +14,5 @@
 {"ts": "2026-12-19T02:01:12+00:00", "event": "notify", "text": "\ud83d\udcca Qullamaggie plan for 2026-12-21 (after the 2026-12-18 close)\nMarket: Nasdaq 24,888 | 10 SMA 23,801 (up) | 20 SMA 23,955 (up) -> RED\n\u26d4 RED: no breakout buys. EP orders only.\n\nSELL / position actions:\n(none)\n\nBUY orders for 2026-12-21 (0):\n(none)"}
 {"ts": "2026-12-19T02:01:13+00:00", "event": "run", "setups": 1, "orders": 0, "events": 0}
 {"ts": "2026-12-19T02:01:13+00:00", "event": "notify", "text": "\ud83d\udcc5 Weekly paper-trading report (to 2026-12-18)\nThis week: no closed trades\nAll time: no closed trades\nOpen (0): none\nReminder: the doc's win rate is 25-35%; a few big winners pay for many small losses."}
+{"ts": "2026-12-22T03:50:54+00:00", "event": "notify", "text": "\ud83d\udcca Qullamaggie plan for 2026-12-22 (after the 2026-12-21 close)\nMarket: Nasdaq 25,017 | 10 SMA 23,920 (up) | 20 SMA 24,075 (up) -> RED\n\u26d4 RED: no breakout buys. EP orders only.\n\nSELL / position actions:\n(none)\n\nBUY orders for 2026-12-22 (0):\n(none)"}
+{"ts": "2026-12-22T03:50:55+00:00", "event": "run", "setups": 0, "orders": 0, "events": 0}
