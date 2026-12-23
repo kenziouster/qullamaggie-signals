@@ -1,12 +1,12 @@
 {
- "candle": "2026-12-21",
- "built": "2026-12-22T03:50:54.019733+00:00",
+ "candle": "2026-12-22",
+ "built": "2026-12-23T03:18:41.172120+00:00",
  "market": {
   "state": "RED",
-  "text": "Nasdaq 25,017 | 10 SMA 23,920 (up) | 20 SMA 24,075 (up) -> RED",
+  "text": "Nasdaq 24,746 | 10 SMA 23,992 (up) | 20 SMA 24,108 (up) -> RED",
   "risk_mult": 0.5,
   "breakouts": false,
-  "date": "2026-12-21"
+  "date": "2026-12-22"
  },
  "setups": [],
  "orders": [],
