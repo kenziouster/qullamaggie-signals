@@ -1,14 +1,41 @@
 {
- "candle": "2026-12-22",
- "built": "2026-12-23T03:18:41.172120+00:00",
+ "candle": "2026-12-23",
+ "built": "2026-12-24T03:11:13.058871+00:00",
  "market": {
   "state": "RED",
-  "text": "Nasdaq 24,746 | 10 SMA 23,992 (up) | 20 SMA 24,108 (up) -> RED",
+  "text": "Nasdaq 25,029 | 10 SMA 24,089 (up) | 20 SMA 24,172 (up) -> RED",
   "risk_mult": 0.5,
   "breakouts": false,
-  "date": "2026-12-22"
+  "date": "2026-12-23"
  },
- "setups": [],
+ "setups": [
+  {
+   "pivot": 20.55,
+   "base_days": 11,
+   "prior_move": 0.719,
+   "depth": 0.132,
+   "tight": 0.8,
+   "ride_sma": 20,
+   "trail_sma": 20,
+   "dist": 0.0587,
+   "close": 19.41,
+   "base_low": 17.84,
+   "last_low": 19.14,
+   "sma10": 18.88,
+   "sma20": 18.79,
+   "sma50": 17.53,
+   "symbol": "AMPL",
+   "adr": 5.37,
+   "dollar_vol": 41190752,
+   "rank": {
+    "21d": 85.7,
+    "63d": 96.2,
+    "126d": 99.6
+   },
+   "earnings": "2027-02-17",
+   "earnings_block": false
+  }
+ ],
  "orders": [],
  "parabolic": []
 }

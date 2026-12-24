@@ -18,3 +18,5 @@
 {"ts": "2026-12-22T03:50:55+00:00", "event": "run", "setups": 0, "orders": 0, "events": 0}
 {"ts": "2026-12-23T03:18:41+00:00", "event": "notify", "text": "\ud83d\udcca Qullamaggie plan for 2026-12-23 (after the 2026-12-22 close)\nMarket: Nasdaq 24,746 | 10 SMA 23,992 (up) | 20 SMA 24,108 (up) -> RED\n\u26d4 RED: no breakout buys. EP orders only.\n\nSELL / position actions:\n(none)\n\nBUY orders for 2026-12-23 (0):\n(none)"}
 {"ts": "2026-12-23T03:18:42+00:00", "event": "run", "setups": 0, "orders": 0, "events": 0}
+{"ts": "2026-12-24T03:11:13+00:00", "event": "notify", "text": "\ud83d\udcca Qullamaggie plan for 2026-12-24 (after the 2026-12-23 close)\nMarket: Nasdaq 25,029 | 10 SMA 24,089 (up) | 20 SMA 24,172 (up) -> RED\n\u26d4 RED: no breakout buys. EP orders only.\n\nSELL / position actions:\n(none)\n\nBUY orders for 2026-12-24 (0):\n(none)"}
+{"ts": "2026-12-24T03:11:14+00:00", "event": "run", "setups": 1, "orders": 0, "events": 0}
