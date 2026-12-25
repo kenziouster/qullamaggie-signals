@@ -1,0 +1,188 @@
+//@version=6
+// Qullamaggie Signal System - Breakout + Episodic Pivot (EP) buy-stop plans with Entry / Stop Loss / Take Profit
+// Same daily rules as the Python engine (hermes-qullamaggie, after-close mode). US, Singapore (SGX) and Hong Kong (HKEX).
+// Use on a DAILY chart, or in the Pine Screener on the 1D timeframe after the market closes.
+// Signal column: 1 = Breakout buy stop for the next session, 2 = EP (day-2) buy stop, -1 = breakout setup blocked
+// (market filter RED or earnings within 3 days), 0 = nothing. Not financial advice.
+indicator("Qullamaggie Signals - Entry/SL/TP", shorttitle = "Qulla", overlay = true, max_bars_back = 300,
+     max_labels_count = 500, max_lines_count = 100)
+
+// ---------------------------------------------------------------- inputs
+grpU = "Screen (momentum + liquidity)"
+ret1M    = input.float(25.0, "1-month return at least %  (any of the three)", group = grpU,
+     tooltip = "Pine cannot rank the whole market. These thresholds stand in for 'top 1-2% on 1/3/6-month return'.")
+ret3M    = input.float(50.0, "3-month return at least %", group = grpU)
+ret6M    = input.float(100.0, "6-month return at least %", group = grpU)
+adrMin   = input.float(5.0, "ADR(20) at least %", group = grpU)
+minTO    = input.float(5.0, "20-day avg turnover at least (USD millions, converted)", group = grpU)
+minPx    = input.float(1.0, "Minimum price (local currency)", group = grpU, tooltip = "US engine uses 5; SG/HK stocks trade lower")
+
+grpB = "Breakout base"
+priorMin = input.float(30.0, "Prior move into the base at least %", group = grpB)
+priorWin = input.int(63, "Prior move window (bars)", group = grpB)
+baseMin  = input.int(10, "Base length min (bars)", group = grpB)
+baseMax  = input.int(40, "Base length max (bars)", group = grpB)
+depthMax = input.float(35.0, "Base depth max %", group = grpB)
+tightR   = input.float(0.85, "Last-5-day range <= x * early-base range", group = grpB)
+nearADR  = input.float(1.5, "Close within x ADR of the pivot", group = grpB)
+nearMax  = input.float(10.0, "...and within % of the pivot", group = grpB)
+earnDays = input.int(3, "Block if earnings within N days", group = grpB)
+
+grpE = "Episodic Pivot (day 2)"
+epGap    = input.float(10.0, "Gap up at least %", group = grpE)
+epVol    = input.float(2.0, "Volume at least x 20-day average", group = grpE)
+epStop   = input.float(1.5, "Stop no wider than x ADR", group = grpE)
+
+grpX = "Stops, targets, market"
+boStop   = input.float(1.0, "Breakout stop no wider than x ADR", group = grpX)
+tp1R     = input.float(2.0, "TP1 = entry + x R (sell 1/2)", group = grpX)
+fastRet  = input.float(25.0, "Fast mover (trail 10 SMA) if 20-day return >= %", group = grpX)
+useMkt   = input.bool(true, "Market filter (index 10/20 SMA): no breakouts when RED", group = grpX)
+idxUS    = input.symbol("NASDAQ:IXIC", "Index for US stocks", group = grpX)
+idxSG    = input.symbol("TVC:STI", "Index for SGX stocks", group = grpX)
+idxHK    = input.symbol("TVC:HSI", "Index for HKEX stocks", group = grpX)
+
+grpV = "Display"
+showHist = input.bool(true, "Mark past setups and fills", group = grpV)
+showMA   = input.bool(true, "Show 10 / 20 / 50 SMA", group = grpV)
+
+// ---------------------------------------------------------------- market
+pre = syminfo.prefix
+mkt = pre == "SGX" ? "SG" : pre == "HKEX" ? "HK" : "US"
+idxSym = mkt == "SG" ? idxSG : mkt == "HK" ? idxHK : idxUS
+
+mktState() =>
+    f = ta.sma(close, 10)
+    s = ta.sma(close, 20)
+    fu = f > f[2]
+    su = s > s[2]
+    f > s and fu and su ? 2 : (f < s or (not fu and not su)) ? 0 : 1      // 2 GREEN, 1 YELLOW, 0 RED
+
+mState = request.security(idxSym, "1D", mktState())
+mOK = not useMkt or na(mState) or mState > 0
+
+// ---------------------------------------------------------------- common measures
+adr   = (ta.sma(high / low, 20) - 1) * 100
+fx    = request.currency_rate(syminfo.currency, "USD", true)
+toUSD = ta.sma(close * volume, 20) * (na(fx) ? 1.0 : fx) / 1e6
+r21   = (close / close[21] - 1) * 100
+r63   = (close / close[63] - 1) * 100
+r126  = (close / close[126] - 1) * 100
+mom   = r21 >= ret1M or r63 >= ret3M or r126 >= ret6M
+liq   = toUSD >= minTO and close >= minPx and adr >= adrMin
+s10 = ta.sma(close, 10)
+s20 = ta.sma(close, 20)
+s50 = ta.sma(close, 50)
+
+// ---------------------------------------------------------------- breakout base
+pOff  = -ta.highestbars(high, baseMax)              // bars since the base high
+pivot = ta.highest(high, baseMax)
+blen  = pOff + 1
+L0    = ta.lowest(low, priorWin + 1)[pOff]
+prior = (pivot / L0 - 1) * 100
+bLow  = ta.lowest(low, math.max(blen, 1))
+depth = (1 - bLow / pivot) * 100
+lowOff = -ta.lowestbars(low, math.max(blen, 1))     // bars since the base low
+rng   = (high - low) / close
+nE    = math.max(5, int(blen / 2))
+float early = 0.0
+if blen >= baseMin
+    for k = 0 to nE - 1
+        early += rng[math.max(pOff - k, 0)]
+    early /= nE
+late  = ta.sma(rng, 5)
+hl    = ta.lowest(low, 5) >= ta.lowest(low, 5)[5] * 0.99
+r10 = s10 > s10[5]
+r20 = s20 > s20[5]
+r50 = s50 > s50[5]
+ride = close >= s10 * 0.98 and r10 ? 10 : close >= s20 * 0.98 and r20 ? 20 : close >= s50 * 0.98 and r50 ? 50 : 0
+dist = (pivot / close - 1) * 100
+
+baseOK = blen >= baseMin and prior >= priorMin and depth <= depthMax and lowOff >= 0.25 * (blen - 1) and hl and
+     early > 0 and late <= tightR * early and ride > 0 and close < pivot and dist <= math.min(nearADR * adr, nearMax)
+setup = bar_index > 130 and mom and liq and baseOK
+
+ef = earnings.future_time
+earnBlock = not na(ef) and ef - time_close <= (earnDays + 1) * 86400000
+
+boEntry = pivot + syminfo.mintick
+boADR   = adr / 100 * boEntry
+boSL    = math.max(low, boEntry - boStop * boADR) - syminfo.mintick
+fast    = ride == 10 or (close / close[20] - 1) * 100 >= fastRet
+
+// ---------------------------------------------------------------- episodic pivot (day 2)
+gap   = (open / close[1] - 1) * 100
+volX  = volume / ta.sma(volume, 20)[1]
+upper = high > low and (close - low) / (high - low) >= 0.5
+epEntry = high + syminfo.mintick
+epSL    = low - syminfo.mintick
+epOK  = bar_index > 30 and gap >= epGap and volX >= epVol and upper and toUSD >= minTO and close >= minPx and
+     (epEntry - epSL) <= epStop * adr / 100 * epEntry
+
+// ---------------------------------------------------------------- combined plan for the next session
+boLive = setup and not earnBlock and mOK
+sig    = boLive ? 1 : epOK ? 2 : setup ? -1 : 0
+entry  = sig == 1 ? boEntry : sig == 2 ? epEntry : na
+sl     = sig == 1 ? boSL : sig == 2 ? epSL : na
+risk   = entry - sl
+tp1    = entry + tp1R * risk
+trailN = sig == 1 ? (fast ? 10 : 20) : gap >= 20 ? 10 : 20
+trailV = trailN == 10 ? s10 : s20
+riskPct = risk / entry * 100
+
+// next-day fill marker (yesterday's order traded through today)
+filled = nz(sig[1]) > 0 and high >= nz(entry[1])
+
+// ---------------------------------------------------------------- plots (first ten = Pine Screener columns)
+plot(sig, "Signal (1 BO, 2 EP, -1 blocked)", display = display.data_window, format = format.inherit, precision = 0)
+plot(entry, "Entry (buy stop)", color = color.new(color.lime, 100), display = display.data_window)
+plot(sl, "Stop loss", color = color.new(color.red, 100), display = display.data_window)
+plot(tp1, "TP1 (sell 1/2)", color = color.new(color.aqua, 100), display = display.data_window)
+plot(riskPct, "Risk %", display = display.data_window, precision = 2)
+plot(adr, "ADR %", display = display.data_window, precision = 2)
+plot(dist, "Below pivot %", display = display.data_window, precision = 2)
+plot(toUSD, "Turnover $M", display = display.data_window, precision = 1)
+plot(nz(mState, 1), "Market (2 G, 1 Y, 0 R)", display = display.data_window, precision = 0)
+plot(trailV, "TP2 trail SMA (sell rest on close below)", display = display.data_window)
+
+plot(showMA ? s10 : na, "SMA 10", color = color.new(color.orange, 20))
+plot(showMA ? s20 : na, "SMA 20", color = color.new(color.blue, 20))
+plot(showMA ? s50 : na, "SMA 50", color = color.new(color.gray, 30))
+plotshape(showHist and sig == 1, "Breakout setup", shape.triangleup, location.belowbar, color.lime, size = size.tiny)
+plotshape(showHist and sig == 2, "EP setup", shape.diamond, location.belowbar, color.yellow, size = size.tiny)
+plotshape(showHist and filled, "Buy stop filled", shape.labelup, location.belowbar, color.new(color.green, 0),
+     text = "BUY", textcolor = color.white, size = size.tiny)
+
+// ---------------------------------------------------------------- last-bar plan on the chart
+var line lE = na
+var line lS = na
+var line lT = na
+var label lb = na
+mName = nz(mState, 1) == 2 ? "GREEN" : nz(mState, 1) == 1 ? "YELLOW" : "RED"
+if barstate.islast
+    line.delete(lE), line.delete(lS), line.delete(lT), label.delete(lb)
+    if sig > 0
+        lE := line.new(bar_index, entry, bar_index + 10, entry, color = color.lime, width = 2)
+        lS := line.new(bar_index, sl, bar_index + 10, sl, color = color.red, width = 2)
+        lT := line.new(bar_index, tp1, bar_index + 10, tp1, color = color.aqua, width = 2)
+        txt = (sig == 1 ? "BREAKOUT" : "EP day 2") + " buy stop (next session)\nEntry " + str.tostring(entry, format.mintick) +
+             "\nSL " + str.tostring(sl, format.mintick) + "  (" + str.tostring(riskPct, "#.0") + "%)" +
+             "\nTP1 " + str.tostring(tp1, format.mintick) + "  sell 1/2, stop to entry (or day 3-5 if in profit)" +
+             "\nTP2 first close below SMA " + str.tostring(trailN) + " (" + str.tostring(trailV, format.mintick) + ")" +
+             "\nMarket " + mName + (sig == 2 ? "\nCheck the news / earnings" : "")
+        lb := label.new(bar_index + 1, entry, txt, style = label.style_label_left, color = color.new(color.black, 15),
+             textcolor = color.white, size = size.small)
+    else if sig == -1
+        lb := label.new(bar_index + 1, pivot, "Breakout setup BLOCKED: " + (earnBlock ? "earnings soon" : "market " + mName) +
+             "\nPivot " + str.tostring(pivot, format.mintick), style = label.style_label_left,
+             color = color.new(color.gray, 20), textcolor = color.white, size = size.small)
+
+// ---------------------------------------------------------------- alerts
+alertcondition(sig == 1, "Qulla Breakout buy stop", "Qulla BREAKOUT {{ticker}}: buy stop {{plot(\"Entry (buy stop)\")}}, SL {{plot(\"Stop loss\")}}, TP1 {{plot(\"TP1 (sell 1/2)\")}}")
+alertcondition(sig == 2, "Qulla EP buy stop", "Qulla EP {{ticker}}: buy stop {{plot(\"Entry (buy stop)\")}}, SL {{plot(\"Stop loss\")}}, TP1 {{plot(\"TP1 (sell 1/2)\")}}")
+alertcondition(sig > 0, "Qulla any buy stop", "Qulla {{ticker}}: buy stop {{plot(\"Entry (buy stop)\")}}, SL {{plot(\"Stop loss\")}}, TP1 {{plot(\"TP1 (sell 1/2)\")}}")
+if sig > 0
+    alert("Qulla " + (sig == 1 ? "BREAKOUT " : "EP ") + syminfo.ticker + " (" + mkt + "): buy stop " + str.tostring(entry, format.mintick) +
+         " | SL " + str.tostring(sl, format.mintick) + " | TP1 " + str.tostring(tp1, format.mintick) +
+         " (sell 1/2) | TP2 close below SMA" + str.tostring(trailN) + " " + str.tostring(trailV, format.mintick) +
+         " | market " + mName, alert.freq_once_per_bar_close)
