@@ -3,6 +3,35 @@
  "closed": [],
  "fired": {},
  "done": {},
- "market_state": "RED",
- "pending": []
+ "market_state": "GREEN",
+ "pending": [
+  {
+   "symbol": "ZS",
+   "setup": "Breakout",
+   "entry": 309.59,
+   "sl": 292.92,
+   "tp1_ref": 342.93,
+   "trail_sma": 10,
+   "trail_now": 273.13,
+   "stop_adr": 1.0,
+   "notes": [
+    "Pivot 309.58, close 289.42 (7.0% below). Base 16d after +94%; ADR 5.4%."
+   ],
+   "candle": "2026-12-24"
+  },
+  {
+   "symbol": "AMPL",
+   "setup": "Breakout",
+   "entry": 20.56,
+   "sl": 19.51,
+   "tp1_ref": 22.66,
+   "trail_sma": 20,
+   "trail_now": 18.99,
+   "stop_adr": 1.01,
+   "notes": [
+    "Pivot 20.55, close 19.17 (7.2% below). Base 13d after +72%; ADR 5.1%."
+   ],
+   "candle": "2026-12-24"
+  }
+ ]
 }

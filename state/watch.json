@@ -1,41 +1,94 @@
 {
- "candle": "2026-12-23",
- "built": "2026-12-24T03:11:13.058871+00:00",
+ "candle": "2026-12-24",
+ "built": "2026-12-25T03:01:12.907170+00:00",
  "market": {
-  "state": "RED",
-  "text": "Nasdaq 25,029 | 10 SMA 24,089 (up) | 20 SMA 24,172 (up) -> RED",
-  "risk_mult": 0.5,
-  "breakouts": false,
-  "date": "2026-12-23"
+  "state": "GREEN",
+  "text": "Nasdaq 25,187 | 10 SMA 24,274 (up) | 20 SMA 24,252 (up) -> GREEN",
+  "risk_mult": 1.0,
+  "breakouts": true,
+  "date": "2026-12-24"
  },
  "setups": [
   {
+   "pivot": 309.58,
+   "base_days": 16,
+   "prior_move": 0.945,
+   "depth": 0.2,
+   "tight": 0.56,
+   "ride_sma": 10,
+   "trail_sma": 10,
+   "dist": 0.0697,
+   "close": 289.42,
+   "base_low": 247.71,
+   "last_low": 288.24,
+   "sma10": 273.13,
+   "sma20": 272.62,
+   "sma50": 240.16,
+   "symbol": "ZS",
+   "adr": 5.38,
+   "dollar_vol": 678069570,
+   "rank": {
+    "21d": 93.3,
+    "63d": 97.2,
+    "126d": 99.0
+   },
+   "earnings": "2027-02-25",
+   "earnings_block": false
+  },
+  {
    "pivot": 20.55,
-   "base_days": 11,
+   "base_days": 13,
    "prior_move": 0.719,
    "depth": 0.132,
-   "tight": 0.8,
+   "tight": 0.6,
    "ride_sma": 20,
    "trail_sma": 20,
-   "dist": 0.0587,
-   "close": 19.41,
+   "dist": 0.0717,
+   "close": 19.17,
    "base_low": 17.84,
-   "last_low": 19.14,
-   "sma10": 18.88,
-   "sma20": 18.79,
-   "sma50": 17.53,
+   "last_low": 18.95,
+   "sma10": 18.94,
+   "sma20": 18.99,
+   "sma50": 17.67,
    "symbol": "AMPL",
-   "adr": 5.37,
-   "dollar_vol": 41190752,
+   "adr": 5.07,
+   "dollar_vol": 40373557,
    "rank": {
-    "21d": 85.7,
+    "21d": 83.3,
     "63d": 96.2,
-    "126d": 99.6
+    "126d": 99.5
    },
    "earnings": "2027-02-17",
    "earnings_block": false
   }
  ],
- "orders": [],
+ "orders": [
+  {
+   "symbol": "ZS",
+   "setup": "Breakout",
+   "entry": 309.59,
+   "sl": 292.92,
+   "tp1_ref": 342.93,
+   "trail_sma": 10,
+   "trail_now": 273.13,
+   "stop_adr": 1.0,
+   "notes": [
+    "Pivot 309.58, close 289.42 (7.0% below). Base 16d after +94%; ADR 5.4%."
+   ]
+  },
+  {
+   "symbol": "AMPL",
+   "setup": "Breakout",
+   "entry": 20.56,
+   "sl": 19.51,
+   "tp1_ref": 22.66,
+   "trail_sma": 20,
+   "trail_now": 18.99,
+   "stop_adr": 1.01,
+   "notes": [
+    "Pivot 20.55, close 19.17 (7.2% below). Base 13d after +72%; ADR 5.1%."
+   ]
+  }
+ ],
  "parabolic": []
 }
