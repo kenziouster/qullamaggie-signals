@@ -1,53 +1,53 @@
 {
- "candle": "2026-12-28",
- "built": "2026-12-29T04:39:23.541886+00:00",
+ "candle": "2026-12-29",
+ "built": "2026-12-30T03:28:26.325786+00:00",
  "market": {
   "state": "GREEN",
-  "text": "Nasdaq 25,091 | 10 SMA 24,424 (up) | 20 SMA 24,300 (up) -> GREEN",
+  "text": "Nasdaq 24,936 | 10 SMA 24,587 (up) | 20 SMA 24,323 (up) -> GREEN",
   "risk_mult": 1.0,
   "breakouts": true,
-  "date": "2026-12-28"
+  "date": "2026-12-29"
  },
  "setups": [
   {
-   "pivot": 54.78,
-   "base_days": 33,
-   "prior_move": 0.819,
-   "depth": 0.247,
-   "tight": 0.58,
+   "pivot": 14.69,
+   "base_days": 14,
+   "prior_move": 4.761,
+   "depth": 0.217,
+   "tight": 0.65,
    "ride_sma": 10,
    "trail_sma": 10,
-   "dist": 0.0781,
-   "close": 50.81,
-   "base_low": 41.23,
-   "last_low": 49.11,
-   "sma10": 49.34,
-   "sma20": 49.28,
-   "sma50": 46.99,
-   "symbol": "TRAX",
-   "adr": 5.58,
-   "dollar_vol": 39248305,
+   "dist": 0.0946,
+   "close": 13.42,
+   "base_low": 11.5,
+   "last_low": 13.2,
+   "sma10": 12.76,
+   "sma20": 12.26,
+   "sma50": 8.76,
+   "symbol": "EGG",
+   "adr": 6.35,
+   "dollar_vol": 10628887,
    "rank": {
-    "21d": 48.7,
-    "63d": 95.3,
-    "126d": 99.7
+    "21d": 96.0,
+    "63d": 99.8,
+    "126d": 98.1
    },
-   "earnings": "2027-02-23",
+   "earnings": null,
    "earnings_block": false
   }
  ],
  "orders": [
   {
-   "symbol": "TRAX",
+   "symbol": "EGG",
    "setup": "Breakout",
-   "entry": 54.79,
-   "sl": 51.72,
-   "tp1_ref": 60.93,
+   "entry": 14.7,
+   "sl": 13.76,
+   "tp1_ref": 16.58,
    "trail_sma": 10,
-   "trail_now": 49.34,
-   "stop_adr": 1.0,
+   "trail_now": 12.76,
+   "stop_adr": 1.01,
    "notes": [
-    "Pivot 54.78, close 50.81 (7.8% below). Base 33d after +82%; ADR 5.6%."
+    "Pivot 14.69, close 13.42 (9.5% below). Base 14d after +476%; ADR 6.3%."
    ]
   }
  ],
