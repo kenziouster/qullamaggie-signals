@@ -3,35 +3,35 @@
  "closed": [],
  "fired": {},
  "done": {},
- "market_state": "GREEN",
+ "market_state": "YELLOW",
  "pending": [
-  {
-   "symbol": "USNA",
-   "setup": "Breakout",
-   "entry": 20.19,
-   "sl": 19.01,
-   "tp1_ref": 22.55,
-   "trail_sma": 10,
-   "trail_now": 18.29,
-   "stop_adr": 1.01,
-   "notes": [
-    "Pivot 20.18, close 18.83 (7.2% below). Base 16d after +69%; ADR 5.8%."
-   ],
-   "candle": "2026-12-30"
-  },
   {
    "symbol": "EGG",
    "setup": "Breakout",
    "entry": 14.7,
-   "sl": 13.75,
-   "tp1_ref": 16.6,
+   "sl": 13.73,
+   "tp1_ref": 16.64,
    "trail_sma": 10,
-   "trail_now": 12.78,
+   "trail_now": 12.91,
    "stop_adr": 1.01,
    "notes": [
-    "Pivot 14.69, close 13.55 (8.4% below). Base 15d after +476%; ADR 6.4%."
+    "Pivot 14.69, close 13.74 (6.9% below). Base 16d after +476%; ADR 6.5%."
    ],
-   "candle": "2026-12-30"
+   "candle": "2026-12-31"
+  },
+  {
+   "symbol": "SLGL",
+   "setup": "Breakout",
+   "entry": 286.56,
+   "sl": 265.12,
+   "tp1_ref": 329.44,
+   "trail_sma": 10,
+   "trail_now": 253.35,
+   "stop_adr": 1.0,
+   "notes": [
+    "Pivot 286.55, close 267.96 (6.9% below). Base 22d after +466%; ADR 7.5%."
+   ],
+   "candle": "2026-12-31"
   }
  ]
 }

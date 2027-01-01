@@ -1,62 +1,62 @@
 {
- "candle": "2026-12-30",
- "built": "2026-12-31T03:37:59.616975+00:00",
+ "candle": "2026-12-31",
+ "built": "2027-01-01T03:44:48.833874+00:00",
  "market": {
-  "state": "GREEN",
-  "text": "Nasdaq 24,730 | 10 SMA 24,749 (up) | 20 SMA 24,320 (up) -> GREEN",
-  "risk_mult": 1.0,
+  "state": "YELLOW",
+  "text": "Nasdaq 24,493 | 10 SMA 24,854 (up) | 20 SMA 24,310 (down) -> YELLOW",
+  "risk_mult": 0.5,
   "breakouts": true,
-  "date": "2026-12-30"
+  "date": "2026-12-31"
  },
  "setups": [
   {
-   "pivot": 20.18,
+   "pivot": 14.69,
    "base_days": 16,
-   "prior_move": 0.69,
-   "depth": 0.175,
-   "tight": 0.46,
+   "prior_move": 4.761,
+   "depth": 0.217,
+   "tight": 0.64,
    "ride_sma": 10,
    "trail_sma": 10,
-   "dist": 0.0717,
-   "close": 18.83,
-   "base_low": 16.65,
-   "last_low": 18.03,
-   "sma10": 18.29,
-   "sma20": 17.13,
-   "sma50": 15.05,
-   "symbol": "USNA",
-   "adr": 5.79,
-   "dollar_vol": 6418969,
+   "dist": 0.0691,
+   "close": 13.74,
+   "base_low": 11.5,
+   "last_low": 13.2,
+   "sma10": 12.91,
+   "sma20": 12.49,
+   "sma50": 9.1,
+   "symbol": "EGG",
+   "adr": 6.55,
+   "dollar_vol": 11296701,
    "rank": {
-    "21d": 99.2,
-    "63d": 93.1,
-    "126d": 41.2
+    "21d": 97.6,
+    "63d": 99.8,
+    "126d": 98.8
    },
-   "earnings": "2027-02-16",
+   "earnings": null,
    "earnings_block": false
   },
   {
-   "pivot": 14.69,
-   "base_days": 15,
-   "prior_move": 4.761,
-   "depth": 0.217,
-   "tight": 0.58,
+   "pivot": 286.55,
+   "base_days": 22,
+   "prior_move": 4.662,
+   "depth": 0.34,
+   "tight": 0.29,
    "ride_sma": 10,
    "trail_sma": 10,
-   "dist": 0.0841,
-   "close": 13.55,
-   "base_low": 11.5,
-   "last_low": 13.12,
-   "sma10": 12.78,
-   "sma20": 12.37,
-   "sma50": 8.93,
-   "symbol": "EGG",
-   "adr": 6.38,
-   "dollar_vol": 11196899,
+   "dist": 0.0694,
+   "close": 267.96,
+   "base_low": 189.0,
+   "last_low": 255.0,
+   "sma10": 253.35,
+   "sma20": 233.73,
+   "sma50": 140.61,
+   "symbol": "SLGL",
+   "adr": 7.48,
+   "dollar_vol": 19172968,
    "rank": {
-    "21d": 95.2,
-    "63d": 99.8,
-    "126d": 98.6
+    "21d": 73.9,
+    "63d": 99.9,
+    "126d": 99.8
    },
    "earnings": null,
    "earnings_block": false
@@ -64,29 +64,29 @@
  ],
  "orders": [
   {
-   "symbol": "USNA",
-   "setup": "Breakout",
-   "entry": 20.19,
-   "sl": 19.01,
-   "tp1_ref": 22.55,
-   "trail_sma": 10,
-   "trail_now": 18.29,
-   "stop_adr": 1.01,
-   "notes": [
-    "Pivot 20.18, close 18.83 (7.2% below). Base 16d after +69%; ADR 5.8%."
-   ]
-  },
-  {
    "symbol": "EGG",
    "setup": "Breakout",
    "entry": 14.7,
-   "sl": 13.75,
-   "tp1_ref": 16.6,
+   "sl": 13.73,
+   "tp1_ref": 16.64,
    "trail_sma": 10,
-   "trail_now": 12.78,
+   "trail_now": 12.91,
    "stop_adr": 1.01,
    "notes": [
-    "Pivot 14.69, close 13.55 (8.4% below). Base 15d after +476%; ADR 6.4%."
+    "Pivot 14.69, close 13.74 (6.9% below). Base 16d after +476%; ADR 6.5%."
+   ]
+  },
+  {
+   "symbol": "SLGL",
+   "setup": "Breakout",
+   "entry": 286.56,
+   "sl": 265.12,
+   "tp1_ref": 329.44,
+   "trail_sma": 10,
+   "trail_now": 253.35,
+   "stop_adr": 1.0,
+   "notes": [
+    "Pivot 286.55, close 267.96 (6.9% below). Base 22d after +466%; ADR 7.5%."
    ]
   }
  ],
