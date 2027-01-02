@@ -49,7 +49,7 @@
     "63d": 99.9,
     "126d": 99.8
    },
-   "earnings": null,
+   "earnings": "2027-03-18",
    "earnings_block": false
   }
  ],
@@ -141,12 +141,8 @@
   "date": "2026-12-31"
  },
  "universe": 3494,
- "with_data": 3473,
- "events": [
-  "\ud83d\udea6 Market changed GREEN -> YELLOW.",
-  "\u231b USNA did not reach 20.19 on 2026-12-31; order expired.",
-  "\u231b EGG did not reach 14.70 on 2026-12-31; order expired."
- ],
+ "with_data": 3474,
+ "events": [],
  "orders": [
   {
    "symbol": "EGG",

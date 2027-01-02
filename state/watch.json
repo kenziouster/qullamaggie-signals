@@ -1,6 +1,6 @@
 {
  "candle": "2026-12-31",
- "built": "2027-01-01T03:44:48.833874+00:00",
+ "built": "2027-01-02T03:19:49.323424+00:00",
  "market": {
   "state": "YELLOW",
   "text": "Nasdaq 24,493 | 10 SMA 24,854 (up) | 20 SMA 24,310 (down) -> YELLOW",
@@ -58,7 +58,7 @@
     "63d": 99.9,
     "126d": 99.8
    },
-   "earnings": null,
+   "earnings": "2027-03-18",
    "earnings_block": false
   }
  ],
